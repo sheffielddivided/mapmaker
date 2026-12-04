@@ -115,6 +115,8 @@ def bathymetry_grid():
         with rasterio.open(path) as r:
             a, b = r.read(1).astype(np.float32), r.bounds
         c0, r0 = round((b.left - W) / RES), round((N - b.top) / RES)
+        if r0 < 0:  # ruten stikker ut over nordkanten
+            a, r0 = a[-r0:], 0
         h, w = min(a.shape[0], grid.shape[0] - r0), min(a.shape[1], grid.shape[1] - c0)
         grid[r0:r0 + h, c0:c0 + w] = a[:h, :w]
     # ETOPO1 (1 bueminutt) der EMODnet mangler (vest for 36° V og øst for 43° Ø).
