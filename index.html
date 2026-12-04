@@ -596,9 +596,14 @@ const COUNTRIES = {
   BEL: 'Belgia', LUX: 'Luxembourg', FRA: 'Frankrike', GBR: 'Storbritannia', IRL: 'Irland', POL: 'Polen', EST: 'Estland',
   LVA: 'Latvia', LTU: 'Litauen', BLR: 'Belarus', UKR: 'Ukraina', CZE: 'Tsjekkia', SVK: 'Slovakia', AUT: 'Østerrike',
   HUN: 'Ungarn', ROU: 'Romania', MDA: 'Moldova', KAZ: 'Kasakhstan', FRO: 'Færøyene', GRL: 'Grønland', ISL: 'Island',
+  ESP: 'Spania', PRT: 'Portugal', ITA: 'Italia', CHE: 'Sveits', SVN: 'Slovenia', HRV: 'Kroatia', BIH: 'Bosnia-Hercegovina',
+  SRB: 'Serbia', MNE: 'Montenegro', KOS: 'Kosovo', ALB: 'Albania', MKD: 'Nord-Makedonia', GRC: 'Hellas', BGR: 'Bulgaria',
+  TUR: 'Tyrkia', CYP: 'Kypros', MLT: 'Malta', GEO: 'Georgia', ARM: 'Armenia', AZE: 'Aserbajdsjan', IRN: 'Iran', IRQ: 'Irak',
+  SYR: 'Syria', LBN: 'Libanon', TKM: 'Turkmenistan', UZB: 'Usbekistan', MAR: 'Marokko', DZA: 'Algerie', TUN: 'Tunisia',
 };
 // Små selvstyrte områder følger landet de hører til i landvalget.
-const COUNTRY_PARENT = { ALD: 'FIN', GGY: 'GBR', JEY: 'GBR', IMN: 'GBR' };
+const COUNTRY_PARENT = { ALD: 'FIN', GGY: 'GBR', JEY: 'GBR', IMN: 'GBR', GIB: 'GBR', AND: 'ESP', MCO: 'FRA', LIE: 'CHE',
+  SMR: 'ITA', VAT: 'ITA', CYN: 'CYP', CNM: 'CYP', ESB: 'CYP', WSB: 'CYP' };
 const countryOf = c => COUNTRY_PARENT[c] || c;
 
 // Standard fargepalett. Brukes som standardfarger for lag, hydrokarboner, rør, brønner og selskaper,
@@ -804,6 +809,12 @@ const EN = {
   'Frankrike': 'France', 'Irland': 'Ireland', 'Polen': 'Poland', 'Estland': 'Estonia', 'Latvia': 'Latvia', 'Litauen': 'Lithuania',
   'Belarus': 'Belarus', 'Ukraina': 'Ukraine', 'Tsjekkia': 'Czechia', 'Slovakia': 'Slovakia', 'Østerrike': 'Austria',
   'Ungarn': 'Hungary', 'Romania': 'Romania', 'Moldova': 'Moldova', 'Kasakhstan': 'Kazakhstan',
+  'Spania': 'Spain', 'Portugal': 'Portugal', 'Italia': 'Italy', 'Sveits': 'Switzerland', 'Slovenia': 'Slovenia', 'Kroatia': 'Croatia',
+  'Bosnia-Hercegovina': 'Bosnia and Herzegovina', 'Serbia': 'Serbia', 'Montenegro': 'Montenegro', 'Kosovo': 'Kosovo',
+  'Albania': 'Albania', 'Nord-Makedonia': 'North Macedonia', 'Hellas': 'Greece', 'Bulgaria': 'Bulgaria', 'Tyrkia': 'Türkiye',
+  'Kypros': 'Cyprus', 'Malta': 'Malta', 'Georgia': 'Georgia', 'Armenia': 'Armenia', 'Aserbajdsjan': 'Azerbaijan', 'Iran': 'Iran',
+  'Irak': 'Iraq', 'Syria': 'Syria', 'Libanon': 'Lebanon', 'Turkmenistan': 'Turkmenistan', 'Usbekistan': 'Uzbekistan',
+  'Marokko': 'Morocco', 'Algerie': 'Algeria', 'Tunisia': 'Tunisia',
   'Stiplet linje': 'Dashed line', 'Etiketter i kartet': 'Labels in the map',
   'Alle etiketter som vises i kartet nå. Fjern krysset for å skjule en etikett; skjulte etiketter står i listen til de slås på igjen.': 'All labels currently shown in the map. Untick to hide a label; hidden labels stay in the list until switched back on.',
   'Klikk ✎ (eller høyreklikk etiketten i kartet) for å endre teksten. Tøm feltet for å gå tilbake til standardteksten.': 'Click ✎ (or right-click the label in the map) to change its text. Clear the field to return to the default text.',

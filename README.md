@@ -93,22 +93,26 @@ python fetch_data.py
 
 ```
 mapshaper -i ne_10m_land.shp ne_10m_minor_islands.shp combine-files -merge-layers force \
-  -clip bbox=-14,48,50,83 -dissolve2 -simplify 70% weighted keep-shapes \
+  -clip bbox=-45,34,60,84 -dissolve2 -simplify 70% weighted keep-shapes \
   -filter-slivers min-area=0.3km2 -rename-layers land -o land.json format=topojson
 # tilsvarende for admin_0_boundary_lines_land (borders, med -filter-fields ADM0_A3_L,ADM0_A3_R -rename-fields l=ADM0_A3_L,r=ADM0_A3_R) og bathymetry_K_200/J_1000/I_2000/H_3000
 # (d200/d1000/d2000/d3000), deretter:
 # landene hver for seg (for landvalget), fra admin_0_countries:
-mapshaper -i ne_10m_admin_0_countries.shp -clip bbox=-14,48,50,83 -filter-fields ADM0_A3,NAME \
+mapshaper -i ne_10m_admin_0_countries.shp -clip bbox=-45,34,60,84 -filter-fields ADM0_A3,NAME \
   -rename-fields c=ADM0_A3 -simplify 70% weighted keep-shapes -filter-slivers min-area=0.3km2 \
   -rename-layers countries -o countries.json format=topojson
 mapshaper -i land.json borders.json d200.json d1000.json d2000.json d3000.json sectors.json countries.json \
   combine-files -o basemap.json format=topojson quantization=100000
 ```
 
+Ved senere utvidelse av utsnittet (nå 45° V–60° Ø, 34–84° N) gjenbrukes sektorlagene fra den gamle filen
+(`mapshaper -i basemap.json -target sectors,sectorAreas -o sectors.json format=topojson`), og resten bygges på nytt som over.
+Natural Earth-lagene kan like gjerne hentes som GeoJSON fra github.com/nvkelso/natural-earth-vector.
+
 Tilleggslagene `data/bathymetry.json` (havdybde), `data/landextra.json` (innsjøer, elver, byområder) og
 `data/places.json` (byer) lastes først når de slås på, og bygges for hånd med `build_basemap_extra.py`
 (krever numpy, rasterio og shapely). Havdybden er fra [EMODnet Bathymetry](https://emodnet.ec.europa.eu/en/bathymetry)
-(CC BY 4.0), supplert med NOAA ETOPO1 (public domain) øst for 43° Ø; resten er Natural Earth 10m.
+(CC BY 4.0), supplert med NOAA ETOPO1 (public domain) vest for 36° V og øst for 43° Ø; resten er Natural Earth 10m.
 
 Sektorområdene (`sectorAreas`) for Norge, Storbritannia og Danmark er hvert lands blokknett (Sodir, NSTA og ENS) slått sammen
 (`mapshaper -i no.json uk.json dk.json combine-files snap snap-interval=0.0005 -merge-layers force -dissolve2 cc`).
