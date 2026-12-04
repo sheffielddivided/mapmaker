@@ -3,8 +3,8 @@ Bygger tilleggslagene til bakgrunnskartet (lastes først når de slås på i kar
 
 - data/bathymetry.json: havdybde som fylte bånd (dypere enn 20, 50, 100, 200, 500,
   1000, 2000 og 3000 m) fra EMODnet Bathymetry (CC BY 4.0), hentet via WCS i ruter
-  på 3x3 grader med 0,02° oppløsning. Øst for 43° Ø (utenfor EMODnet) fylles
-  rutenettet fra NOAA ETOPO1 via ERDDAP (public domain).
+  på 3x3 grader med 0,02° oppløsning. Vest for 36° V og øst for 43° Ø (utenfor EMODnet)
+  fylles rutenettet fra NOAA ETOPO1 via ERDDAP (public domain).
 - data/landextra.json: innsjøer, elver og byområder fra Natural Earth 10m (public domain).
 - data/places.json: byer med minst 50 000 innbyggere fra Natural Earth, som
   [norsk navn, engelsk navn, lengde, bredde, land (ISO alfa-3), folketall].
@@ -30,7 +30,8 @@ from shapely.ops import unary_union
 
 WORK = sys.argv[1] if len(sys.argv) > 1 else 'work'
 OUT = 'data'
-W, E, S, N, RES = -25, 44, 47, 83, 0.02
+W, E, S, N, RES = -45, 60, 34, 84, 0.02
+EMOD_W, EMOD_E = -36, 43  # EMODnet dekker omtrent 36° V til 43° Ø
 LEVELS = (20, 50, 100, 200, 500, 1000, 2000, 3000)
 EMODNET = 'https://ows.emodnet-bathymetry.eu/wcs'
 ETOPO = 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.csv'
@@ -102,7 +103,7 @@ def bathymetry_grid():
     tiles = os.path.join(WORK, 'emodnet')
     os.makedirs(tiles, exist_ok=True)
     jobs = []
-    for x in range(W, E - 1, 3):
+    for x in range(max(W, EMOD_W), min(E, EMOD_E), 3):
         for y in range(S, N, 3):
             params = {'service': 'WCS', 'version': '1.0.0', 'request': 'GetCoverage', 'coverage': 'emodnet:mean',
                       'crs': 'EPSG:4326', 'BBOX': f'{x},{y},{x + 3},{y + 3}', 'format': 'image/tiff', 'resx': RES, 'resy': RES}
@@ -114,15 +115,21 @@ def bathymetry_grid():
         with rasterio.open(path) as r:
             a, b = r.read(1).astype(np.float32), r.bounds
         c0, r0 = round((b.left - W) / RES), round((N - b.top) / RES)
+        if r0 < 0:  # ruten stikker ut over nordkanten
+            a, r0 = a[-r0:], 0
         h, w = min(a.shape[0], grid.shape[0] - r0), min(a.shape[1], grid.shape[1] - c0)
         grid[r0:r0 + h, c0:c0 + w] = a[:h, :w]
-    # ETOPO1 (1 bueminutt) der EMODnet mangler (øst for 43° Ø).
-    q = 'altitude' + urllib.parse.quote(f'[({S}):1:({N})][(42):1:({E})]')
-    etopo = download(f'{ETOPO}?{q}', os.path.join(WORK, 'etopo_east.csv'))
-    for lat, lon, alt in np.genfromtxt(etopo, delimiter=',', skip_header=2):
-        c, r = round((lon - W) / RES), round((N - lat) / RES)
-        if lon >= 43 and 0 <= r < grid.shape[0] and 0 <= c < grid.shape[1] and np.isnan(grid[r, c]):
-            grid[r, c] = alt
+    # ETOPO1 (1 bueminutt) der EMODnet mangler (vest for 36° V og øst for 43° Ø).
+    for name, lo0, lo1, inside in (('west', W, EMOD_W + 1, lambda lon: lon < EMOD_W),
+                                   ('east', EMOD_E - 1, E, lambda lon: lon >= EMOD_E)):
+        if lo0 >= lo1:
+            continue
+        q = 'altitude' + urllib.parse.quote(f'[({S}):1:({N})][({lo0}):1:({lo1})]')
+        etopo = download(f'{ETOPO}?{q}', os.path.join(WORK, f'etopo_{name}_{W}_{E}_{S}_{N}.csv'))
+        for lat, lon, alt in np.genfromtxt(etopo, delimiter=',', skip_header=2):
+            c, r = round((lon - W) / RES), round((N - lat) / RES)
+            if inside(lon) and 0 <= r < grid.shape[0] and 0 <= c < grid.shape[1] and np.isnan(grid[r, c]):
+                grid[r, c] = alt
     for _ in range(3):  # tett småhull mellom rutenettene
         m = np.isnan(grid)
         if not m.any():
@@ -152,7 +159,7 @@ def ne(name):
 
 
 def build_landextra():
-    clip = box(W, S, 50, N)
+    clip = box(W, S, E, N)
 
     def clipped(feats, tol, min_area=0, keep=lambda p: True):
         out = []
@@ -189,7 +196,7 @@ def build_places():
     for f in ne('ne_10m_populated_places'):
         p = f['properties']
         lon, lat = f['geometry']['coordinates'][:2]
-        if not (W <= lon <= 50 and S <= lat <= N) or (p['POP_MAX'] or 0) < 50000:
+        if not (W <= lon <= E and S <= lat <= N) or (p['POP_MAX'] or 0) < 50000:
             continue
         en = p['NAME_EN'] or p['NAME']
         no = p['NAME'] if p['ADM0_A3'] in ('NOR', 'DNK', 'SWE', 'FIN', 'ISL', 'FRO') else NO_NAMES.get(en) or p['NAME_SV'] or p['NAME']
