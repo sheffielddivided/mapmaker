@@ -15,6 +15,9 @@ målestokk, etiketter) og **Lagre**. Én seksjon er åpen om gangen, sjeldne fin
 - **Sektorer:** norsk, britisk, dansk, nederlandsk, tysk og irsk sektor kan slås av og på hver for seg.
   Grensene mot fransk og belgisk sektor tegnes også (ingen av landene har offshore produksjon eller kartdata her). Sektorgrensene kan få egen
   farge, tykkelse og stil, og landnavn parallelt med linjen på hver side.
+- **Iskanten i Barentshavet:** den nye politiske iskanten fra budsjettavtalen for 2027 (desember 2026), som setter
+  nordgrensen for ny oljevirksomhet: linjen der det har vært is (minst 15 % iskonsentrasjon) på 0,5 % av aprildagene
+  i 1996–2025. Slås på under «Sektorer og rutenett», med valgfri farge, tykkelse, stiplet linje og navn langs linjen.
 - **Selskapsfilter:** velg ett eller flere selskaper som operatør og/eller partner. De kan fremheves
   (andre vises i grått) eller vises alene, med valgfri eierandel i etiketten. Gjelder felt, funn og lisenser.
   Med «Farge per selskap» får hvert valgte selskap sin egen farge, og felt med flere av de valgte
@@ -126,6 +129,12 @@ til havet nord for 47° N.
 Skriptet legger til omriss og grenser mot britisk, dansk og hverandres sektor uten å endre resten av
 bakgrunnskartet. `fetch_data.py` bruker omrissene til å skille sokkel fra land i NLOG- og EMODnet-dataene.
 
+`data/iceedge.json` (iskanten i Barentshavet) bygges for hånd med `build_iceedge.py` (krever shapely, pyproj og pyshp)
+fra Norsk Polarinstitutts [isfrekvensdata](https://doi.org/10.21334/npolar.2014.a89b2682) (CC BY 4.0): 0,5 %-isolinjen
+for april i 1996–2025, avgrenset til Barentshavet på norsk side (fra lengdegraden gjennom Sørkapp, 16,5° Ø, til
+delelinjen mot Russland). Budsjettavtalen er ikke publisert som kartdata, så linjen er Polarinstituttets, mens
+avgrensningen er vår egen. Den endelige grensen fastsettes i neste forvaltningsplan og kan avvike noe.
+
 Siden må serveres over HTTP(S). Den fungerer ikke åpnet direkte som fil. Lokalt:
 
 ```
@@ -140,6 +149,7 @@ python3 -m http.server 8000
 | `index.html` | Hele Mapmaker. Én fil, vanilla JS med d3 og topojson-client fra CDN (og mp4-muxer ved videoeksport), ingen byggesteg |
 | `fetch_data.py` | Henter kartlagene fra Sodir, NSTA, Energistyrelsen, NLOG, EMODnet og Marine Institute og skriver `data/*.json` |
 | `build_basemap_extra.py` | Bygger havdybde, innsjøer/elver/byområder og byer til bakgrunnskartet (kjøres for hånd) |
+| `build_iceedge.py` | Bygger iskanten i Barentshavet (`data/iceedge.json`) fra Norsk Polarinstitutts isfrekvensdata (kjøres for hånd) |
 | `build_sectors.py` | Legger nederlandsk, tysk, irsk, fransk og belgisk sektor inn i `data/basemap.json` (kjøres for hånd) |
 | `data/` | Kartlagene (`fields`, `discoveries`, `licences`, `pipelines`, `facilities`, `quadrants`, og `wells` og `blocks`, som lastes først når de slås på), `companies.json` (juridiske navn → konsern), `meta.json` (dato og kilder) og det statiske bakgrunnskartet `basemap.json` |
 | `.github/workflows/update-data.yml` | Kjører `fetch_data.py` daglig 04:30 UTC og committer bare når dataene er endret |
