@@ -339,6 +339,7 @@
         <label class="row"><input type="checkbox" id="secDe" /> Tyskland</label>
         <label class="row"><input type="checkbox" id="secIe" /> Irland</label>
         <label class="row"><input type="checkbox" id="secLines" /> Sektorgrenser</label>
+        <label class="row" title="Ny politisk iskant fra budsjettavtalen for 2027: der det er is minst 0,5 % av aprildagene (1996–2025)"><input type="checkbox" id="showIceEdge" /> Iskanten i Barentshavet</label>
         <label class="row"><input type="checkbox" id="showQuads" /> Kvadranter
           <label class="lbl" style="margin-left:auto" title="Vis kvadrantnummer"><input type="checkbox" id="showQuadLabels" /> Nummer</label>
         </label>
@@ -363,6 +364,13 @@
             <label class="row"><input type="checkbox" id="secDash" /> Stiplet linje</label>
             <label class="row"><input type="checkbox" id="secLabels" /> Landnavn langs grensen</label>
             <div class="row"><span class="grow">Plassering langs linjen</span><input type="range" id="secLabelPos" min="5" max="95" step="1" style="width:110px" /></div>
+            <div class="hint">Iskanten</div>
+            <div class="row">Farge <input type="color" id="iceColor" /> Tykkelse
+              <input type="number" id="iceWidth" min="0.2" max="8" step="0.1" style="width:60px" />
+              <button class="small" id="iceReset" title="Tilbake til standard">↺</button></div>
+            <label class="row"><input type="checkbox" id="iceDash" /> Stiplet linje</label>
+            <label class="row"><input type="checkbox" id="iceLabel" /> Navn langs linjen</label>
+            <div class="row"><span class="grow">Plassering av navnet</span><input type="range" id="iceLabelPos" min="5" max="95" step="1" style="width:110px" /></div>
             <div class="hint">Kvadranter</div>
             <div class="row">Farge <input type="color" id="quadColor" /> Tykkelse
               <input type="number" id="quadWidth" min="0.1" max="6" step="0.1" style="width:60px" />
@@ -821,7 +829,9 @@ const EN = {
   'Rediger tekst': 'Edit text', 'Standardtekst': 'Default text', 'redigert': 'edited',
   'Søk i etiketter …': 'Search labels …', 'Vis alle': 'Show all', 'Skjul alle i listen': 'Hide all in list', 'Ingen etiketter i kartet': 'No labels in the map',
   'Lisenser': 'Licences', 'Annet': 'Other', 'Felt': 'Fields', 'Rørledninger': 'Pipelines', 'Kun rørledninger knyttet til utvalget': 'Only pipelines linked to the selection',
-  'Rør som starter, slutter eller går innenfor ca. 3 km fra valgte felt og funn (valgt selskap eller portefølje).': 'Pipelines that start, end or pass within about 3 km of the selected fields and discoveries (selected company or portfolio).', 'Stil': 'Style', 'Omriss (stiplet)': 'Outline (dashed)', 'Omriss (heltrukket)': 'Outline (solid line)', 'Helfarge uten omriss': 'Solid fill, no outline', 'Dekkevne': 'Opacity', 'Plassering langs linjen': 'Position along the line', 'Landnavn langs grensen': 'Country names along the boundary', 'Miniatyrkart': 'Inset map',
+  'Rør som starter, slutter eller går innenfor ca. 3 km fra valgte felt og funn (valgt selskap eller portefølje).': 'Pipelines that start, end or pass within about 3 km of the selected fields and discoveries (selected company or portfolio).', 'Stil': 'Style', 'Omriss (stiplet)': 'Outline (dashed)', 'Omriss (heltrukket)': 'Outline (solid line)', 'Helfarge uten omriss': 'Solid fill, no outline', 'Dekkevne': 'Opacity', 'Plassering langs linjen': 'Position along the line', 'Landnavn langs grensen': 'Country names along the boundary', 'Iskanten i Barentshavet': 'Ice edge in the Barents Sea', 'Iskanten': 'Ice edge',
+  'Iskanten (0,5 % is i april)': 'Ice edge (0.5% ice in April)', 'Norsk Polarinstitutt': 'Norwegian Polar Institute', 'Navn langs linjen': 'Name along the line', 'Plassering av navnet': 'Position of the name',
+  'Tilbake til standard': 'Back to default', 'Ny politisk iskant fra budsjettavtalen for 2027: der det er is minst 0,5 % av aprildagene (1996–2025)': 'New political ice edge from the 2027 budget agreement: where there is ice on at least 0.5% of April days (1996–2025)', 'Miniatyrkart': 'Inset map',
   'Område': 'Area', 'Bredde': 'Width', 'Egen størrelse': 'Own size', 'Samme som tegnforklaringen': 'Same as the legend', 'Automatisk rundt utsnittet': 'Automatic around the view', 'Skandinavia': 'Scandinavia', 'Nord-Europa': 'Northern Europe',
   'Markering': 'Marker', 'Utsnittets omriss': 'Outline of the view', 'Sirkel': 'Circle', 'Størrelse': 'Size',
   'Tilbake til standardfarger': 'Back to default colours', 'Landnavn i miniatyrkartet': 'Country names in the inset map',
@@ -921,6 +931,8 @@ function defaultState() {
     dscStatus: ['Production in clarification phase', 'Production likely but unclarified', 'Production not evaluated', 'Undeveloped'],
     sectors: { no: true, uk: true, dk: true, nl: true, de: true, ie: true }, sectorLines: true,
     sectorColor: null, sectorWidth: 1.4, sectorDash: true, sectorLabels: false, sectorLabelPos: 50,
+    // Politisk iskant i Barentshavet (0,5 % isfrekvens i april, budsjettavtalen for 2027). null = standardfarge.
+    iceEdge: false, iceEdgeColor: null, iceEdgeWidth: 2, iceEdgeDash: false, iceEdgeLabel: true, iceEdgeLabelPos: 50,
     inset: false, insetPos: 'bl', insetXY: null, insetArea: 'auto', insetMarker: 'rect', insetSize: 24, insetWidth: 'size', insetLand: null, insetMarkerColor: PAL.magenta, insetLabels: true,
     wells: { wildcat: true, appraisal: true, from: CURRENT_YEAR - 10, to: CURRENT_YEAR, classes: Object.keys(WELL_CLASSES), colorByContent: true },
     pipes: { byMedium: false, byDim: true, media: ['Gas', 'Oil', 'Condensate', 'Mixed', 'Co2 injection', 'other'], related: false },
@@ -1607,6 +1619,15 @@ function render() {
       .attr('stroke-dasharray', S.sectorDash ? `${(sw * 6).toFixed(1)} ${(sw * 2.2).toFixed(1)} ${(sw * 1.4).toFixed(1)} ${(sw * 2.2).toFixed(1)}` : null)
       .attr('stroke-linejoin', 'round');
   }
+  if (S.iceEdge) {
+    const ice = ensureExtra('iceedge');
+    if (ice) {
+      const iw = S.iceEdgeWidth;
+      g.append('path').attr('d', path(ice)).attr('fill', 'none').attr('stroke', iceEdgeColor()).attr('stroke-width', iw)
+        .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round')
+        .attr('stroke-dasharray', S.iceEdgeDash ? `${(iw * 4).toFixed(1)} ${(iw * 2.5).toFixed(1)}` : null);
+    }
+  }
 
   if (S.grat) drawGraticule(g, T, w, h, !RM || RM.labels);
 
@@ -1777,6 +1798,7 @@ function render() {
     } else obstacles.push({ x0: b.x + m.e - 3, x1: b.x + b.width + m.e + 3, y0: b.y + m.f - 3, y1: b.y + b.height + m.f + 3 });
   });
   if (S.sectorLines && S.sectorLabels && BASE.sectors) drawSectorLabels(T, obstacles);
+  if (S.iceEdge && S.iceEdgeLabel && EXTRA.iceedge) drawIceEdgeLabel(T, obstacles);
   placeLabels(labels, T, obstacles);
   // Bysymboler vises bare når etiketten deres faktisk er plassert (ikke skjult eller fjernet av kollisjonssjekken).
   const placedKeys = new Set(LABEL_STATE.placed.map(c => c.key));
@@ -1798,7 +1820,7 @@ function resetColours() {
   const d = defaultState();
   for (const k of Object.keys(S.layers)) S.layers[k].color = d.layers[k].color;
   Object.assign(S, { companyColors: {}, otherColor: d.otherColor, insetMarkerColor: d.insetMarkerColor, insetLand: null,
-    sectorColor: null, quadColor: null, blockColor: null, markerColor: null, sea: THEMES[S.theme].sea, land: THEMES[S.theme].land });
+    sectorColor: null, iceEdgeColor: null, quadColor: null, blockColor: null, markerColor: null, sea: THEMES[S.theme].sea, land: THEMES[S.theme].land });
   applyState();
 }
 
@@ -2202,6 +2224,63 @@ function placeLabels(cands, T, obstacles = []) {
   }
 }
 
+// Den lengste delen av en linje (GeoJSON-koordinater) som ligger synlig inne i kartet og ikke under
+// annen pynt, og punktet og retningen (i skjermkoordinater) en andel «pos» (0–100) langs den.
+// Null når den synlige delen er kortere enn «need» piksler. Brukes for tekst parallelt med linjer.
+function lineAnchor(parts, need, pos, obstacles, margin = 40) {
+  const inside = q => q && q[0] > margin && q[0] < W() - margin && q[1] > margin && q[1] < H() - margin;
+  const blocked = q => obstacles.some(o => q[0] > o.x0 && q[0] < o.x1 && q[1] > o.y0 && q[1] < o.y1);
+  // Tett punktfølge i skjermkoordinater (lineært interpolert i lengde/bredde), og lengste sammenhengende synlige del.
+  let best = null;
+  for (const part of parts) {
+    let run = [];
+    const flush = () => { if (run.length > 1) { const len = d3.sum(run.slice(1), (q, i) => Math.hypot(q[0] - run[i][0], q[1] - run[i][1])); if (!best || len > best.len) best = { pts: run, len }; } run = []; };
+    for (let i = 0; i < part.length - 1; i++) {
+      const [a, b] = [part[i], part[i + 1]];
+      const n = Math.max(2, Math.ceil(d3.geoDistance(a, b) / 0.002));
+      for (let k = 0; k < n; k++) {
+        const q = P([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+        if (inside(q) && !blocked(q)) run.push(q); else flush();
+      }
+    }
+    const q = P(part[part.length - 1]);
+    if (inside(q) && !blocked(q)) run.push(q);
+    flush();
+  }
+  if (!best || best.len < need) return null;
+  // Punktet midt på den synlige delen, og retningen der.
+  // Plassering langs den synlige delen (glidebryter), men aldri så nær enden at teksten stikker utenfor.
+  const target = Math.max(need / 2, Math.min(best.len - need / 2, best.len * pos / 100));
+  let acc = 0, mid = best.pts[0], dir = [1, 0];
+  for (let i = 1; i < best.pts.length; i++) {
+    const [a, b] = [best.pts[i - 1], best.pts[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (acc + d >= target) {
+      const tt = d ? (target - acc) / d : 0;
+      mid = [a[0] + (b[0] - a[0]) * tt, a[1] + (b[1] - a[1]) * tt];
+      const a2 = best.pts[Math.max(0, i - 4)], b2 = best.pts[Math.min(best.pts.length - 1, i + 3)];
+      dir = [b2[0] - a2[0], b2[1] - a2[1]];
+      break;
+    }
+    acc += d;
+  }
+  const dl = Math.hypot(dir[0], dir[1]) || 1;
+  let ux = dir[0] / dl, uy = dir[1] / dl;
+  if (ux < 0) { ux = -ux; uy = -uy; }                 // tekst skal leses fra venstre mot høyre
+  return { mid, ux, uy, nx: -uy, ny: ux, ang: Math.atan2(uy, ux) * 180 / Math.PI };
+}
+// Tekst med glorie, rotert langs en linje, og en omsluttende boks i «obstacles» så andre etiketter holder seg unna.
+function lineText(g, T, name, cx, cy, a, fs, color, obstacles) {
+  const tw = textWidth(name, fs);
+  const attrs = el => el.attr('x', 0).attr('y', 0).attr('dy', (fs * 0.35).toFixed(1)).attr('text-anchor', 'middle')
+    .attr('font-family', FONT).attr('font-size', fs.toFixed(1)).attr('letter-spacing', (fs * 0.04).toFixed(2)).text(name);
+  const tg = g.append('g').attr('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${a.ang.toFixed(2)})`);
+  attrs(tg.append('text')).attr('fill', 'none').attr('stroke', T.halo).attr('stroke-width', Math.max(2.4, fs * 0.22)).attr('stroke-linejoin', 'round').attr('stroke-opacity', 0.85);
+  attrs(tg.append('text')).attr('fill', color);
+  const hw = tw / 2 + 4, hh = fs * 0.6, { ux, uy } = a;
+  const xs = [-hw, hw].flatMap(x => [-hh, hh].map(y => cx + x * ux - y * uy)), ys = [-hw, hw].flatMap(x => [-hh, hh].map(y => cy + x * uy + y * ux));
+  obstacles.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
+}
+
 // ── Landnavn langs sektorgrensene ──────────────────────────────────────────
 // For hver grenselinje: finn den lengste delen som ligger inne i kartet, og sett landnavnene
 // parallelt med linjen på hver sin side, midt på den delen. Hvilket land som ligger på hvilken
@@ -2209,8 +2288,6 @@ function placeLabels(cands, T, obstacles = []) {
 function drawSectorLabels(T, obstacles) {
   const fs = S.labelSize * 1.15, margin = 40;
   const color = S.sectorColor || T.ink;
-  const inside = q => q && q[0] > margin && q[0] < W() - margin && q[1] > margin && q[1] < H() - margin;
-  const blocked = q => obstacles.some(o => q[0] > o.x0 && q[0] < o.x1 && q[1] > o.y0 && q[1] < o.y1);
   const sideOf = (q) => {
     const geo = Pinv(q);
     if (!geo || !BASE.sectorAreas) return null;
@@ -2221,64 +2298,33 @@ function drawSectorLabels(T, obstacles) {
   for (const f of BASE.sectors.features) {
     const { l, r } = f.properties;
     const parts = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
-    // Tett punktfølge i skjermkoordinater (lineært interpolert i lengde/bredde), og lengste sammenhengende synlige del.
-    let best = null;
-    for (const part of parts) {
-      let run = [];
-      const flush = () => { if (run.length > 1) { const len = d3.sum(run.slice(1), (q, i) => Math.hypot(q[0] - run[i][0], q[1] - run[i][1])); if (!best || len > best.len) best = { pts: run, len }; } run = []; };
-      for (let i = 0; i < part.length - 1; i++) {
-        const [a, b] = [part[i], part[i + 1]];
-        const n = Math.max(2, Math.ceil(d3.geoDistance(a, b) / 0.002));
-        for (let k = 0; k < n; k++) {
-          const q = P([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
-          if (inside(q) && !blocked(q)) run.push(q); else flush();
-        }
-      }
-      const q = P(part[part.length - 1]);
-      if (inside(q) && !blocked(q)) run.push(q);
-      flush();
-    }
     const names = [t(SECTOR_NAMES[l]), t(SECTOR_NAMES[r])];
     const need = Math.max(...names.map(n => textWidth(n, fs))) * 1.2 + 20;
-    if (!best || best.len < need) continue;
-    // Punktet midt på den synlige delen, og retningen der.
-    // Plassering langs den synlige delen (glidebryter), men aldri så nær enden at teksten stikker utenfor.
-    const target = Math.max(need / 2, Math.min(best.len - need / 2, best.len * S.sectorLabelPos / 100));
-    let acc = 0, mid = best.pts[0], dir = [1, 0];
-    for (let i = 1; i < best.pts.length; i++) {
-      const [a, b] = [best.pts[i - 1], best.pts[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (acc + d >= target) {
-        const tt = d ? (target - acc) / d : 0;
-        mid = [a[0] + (b[0] - a[0]) * tt, a[1] + (b[1] - a[1]) * tt];
-        const a2 = best.pts[Math.max(0, i - 4)], b2 = best.pts[Math.min(best.pts.length - 1, i + 3)];
-        dir = [b2[0] - a2[0], b2[1] - a2[1]];
-        break;
-      }
-      acc += d;
-    }
-    const dl = Math.hypot(dir[0], dir[1]) || 1;
-    let ux = dir[0] / dl, uy = dir[1] / dl;
-    if (ux < 0) { ux = -ux; uy = -uy; }                 // tekst skal leses fra venstre mot høyre
-    const nx = -uy, ny = ux;                             // normal (peker «opp» i forhold til teksten)
-    const ang = Math.atan2(uy, ux) * 180 / Math.PI;
+    const a = lineAnchor(parts, need, S.sectorLabelPos, obstacles, margin);
+    if (!a) continue;
+    const { mid, nx, ny } = a;
     const off = fs * 0.75 + S.sectorWidth;
     const upSide = sideOf([mid[0] - nx * 25, mid[1] - ny * 25]);
     const upName = upSide === r ? names[1] : names[0];
     const downName = upSide === r ? names[0] : names[1];
-    for (const [name, sgn] of [[upName, -1], [downName, 1]]) {
-      const cx = mid[0] + nx * off * sgn, cy = mid[1] + ny * off * sgn;
-      const tw = textWidth(name, fs);
-      const attrs = el => el.attr('x', 0).attr('y', 0).attr('dy', (fs * 0.35).toFixed(1)).attr('text-anchor', 'middle')
-        .attr('font-family', FONT).attr('font-size', fs.toFixed(1)).attr('letter-spacing', (fs * 0.04).toFixed(2)).text(name);
-      const tg = g.append('g').attr('transform', `translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${ang.toFixed(2)})`);
-      attrs(tg.append('text')).attr('fill', 'none').attr('stroke', T.halo).attr('stroke-width', Math.max(2.4, fs * 0.22)).attr('stroke-linejoin', 'round').attr('stroke-opacity', 0.85);
-      attrs(tg.append('text')).attr('fill', color);
-      // Omsluttende boks for den roterte teksten, så andre etiketter holder seg unna.
-      const hw = tw / 2 + 4, hh = fs * 0.6;
-      const xs = [-hw, hw].flatMap(x => [-hh, hh].map(y => cx + x * ux - y * uy)), ys = [-hw, hw].flatMap(x => [-hh, hh].map(y => cy + x * uy + y * ux));
-      obstacles.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) });
-    }
+    for (const [name, sgn] of [[upName, -1], [downName, 1]]) lineText(g, T, name, mid[0] + nx * off * sgn, mid[1] + ny * off * sgn, a, fs, color, obstacles);
   }
+}
+
+// ── Iskanten: navnet parallelt med linjen, på nordsiden (mot isen) ─────────
+// Mørkere enn blåfargen til felt under utbygging, og lys isblå på mørke temaer.
+function iceEdgeColor() { return S.iceEdgeColor || (theme().dark ? '#9CC9E0' : '#2C6A87'); }
+function drawIceEdgeLabel(T, obstacles) {
+  const fs = S.labelSize * 1.05, name = t('Iskanten');
+  const geom = EXTRA.iceedge.features[0].geometry;
+  const parts = geom.type === 'LineString' ? [geom.coordinates] : geom.coordinates;
+  const a = lineAnchor(parts, textWidth(name, fs) * 1.2 + 20, S.iceEdgeLabelPos, obstacles);
+  if (!a) return;
+  // Nordsiden: retningen mot nord fra punktet på linjen, regnet langs normalen.
+  const geo = Pinv(a.mid), north = geo && P([geo[0], Math.min(geo[1] + 0.3, 89.9)]);
+  const sgn = north && ((north[0] - a.mid[0]) * a.nx + (north[1] - a.mid[1]) * a.ny) > 0 ? 1 : -1;
+  const off = fs * 0.75 + S.iceEdgeWidth;
+  lineText(gLabels.append('g').attr('class', 'seclab'), T, name, a.mid[0] + a.nx * off * sgn, a.mid[1] + a.ny * off * sgn, a, fs, iceEdgeColor(), obstacles);
 }
 
 // ── Miniatyrkart som viser hvor utsnittet er hentet fra ───────────────────
@@ -2421,6 +2467,7 @@ function drawOverlay(T, titleOnly = false) {
     if (S.sectors.de || S.sectors.ie) src.push('EMODnet');
     if (S.sectors.ie) src.push('Marine Institute');
     if (S.depth && S.depthDetail === 'fine') src.push('EMODnet Bathymetry');
+    if (S.iceEdge) src.push(t('Norsk Polarinstitutt'));
     const txt = `${t('Kilde')}: ${src.join(', ')}${META.updated ? ', ' + t('data per {0}', fmtDate(META.updated)) : ''} · Natural Earth`;
     g.append('text').attr('x', w - 8).attr('y', h - 7).attr('text-anchor', 'end').attr('font-family', FONT).attr('font-size', 12)
       .attr('fill', ink).attr('fill-opacity', 0.65).text(txt);
@@ -2433,6 +2480,11 @@ function fmtDate(iso) {
 }
 
 function legendEntries() {
+  const E = layerLegendEntries();
+  if (S.iceEdge) E.push({ sym: 'line', color: iceEdgeColor(), dash: S.iceEdgeDash, label: t('Iskanten (0,5 % is i april)') });
+  return E;
+}
+function layerLegendEntries() {
   // Farge per selskap: tegnforklaringen viser bare selskapene (og skraveringen for delt eierskap).
   if (colorByCompanyOn()) return companyLegendEntries();
   const E = [];
@@ -2566,7 +2618,7 @@ function renderLegend(g, T, LM, x, y) {
     const halo = T.halo;
     if (e.sym === 'poly') lg.append('rect').attr('x', sx).attr('y', sy - 7).attr('width', sw).attr('height', 14).attr('rx', 2).attr('fill', e.pattern || e.color).attr('fill-opacity', Math.max(e.fo ?? 0.8, 0.35))
       .attr('stroke', e.stroke || d3.color(e.color).darker(0.7).formatHex()).attr('stroke-width', 0.8).attr('stroke-dasharray', e.dash ? '3 2' : null);
-    else if (e.sym === 'line') lg.append('line').attr('x1', sx).attr('x2', sx + sw).attr('y1', sy).attr('y2', sy).attr('stroke', e.color).attr('stroke-width', 2.4).attr('stroke-linecap', 'round');
+    else if (e.sym === 'line') lg.append('line').attr('x1', sx).attr('x2', sx + sw).attr('y1', sy).attr('y2', sy).attr('stroke', e.color).attr('stroke-width', 2.4).attr('stroke-linecap', 'round').attr('stroke-dasharray', e.dash ? '5 4' : null);
     else if (e.sym === 'circle') lg.append('circle').attr('cx', sx + sw / 2).attr('cy', sy).attr('r', 5).attr('fill', e.color).attr('stroke', halo).attr('stroke-width', 0.8);
     else if (e.sym === 'circleo') lg.append('circle').attr('cx', sx + sw / 2).attr('cy', sy).attr('r', 5).attr('fill', halo).attr('stroke', e.color).attr('stroke-width', 1.5);
     else if (e.sym === 'square') lg.append('rect').attr('x', sx + sw / 2 - 4).attr('y', sy - 4).attr('width', 8).attr('height', 8).attr('fill', e.color);
@@ -3579,6 +3631,18 @@ function syncAllControls() {
     col.oninput = () => { S.sectorColor = col.value; scheduleRender(); };
     wid.oninput = () => { const v = parseFloat(wid.value); if (v > 0) { S.sectorWidth = Math.min(8, v); scheduleRender(); } };
     $('secReset').onclick = () => { S.sectorColor = null; S.sectorWidth = defaultState().sectorWidth; sync(); render(); };
+  }
+  bindCheck('showIceEdge', () => S.iceEdge, v => S.iceEdge = v);
+  bindCheck('iceDash', () => S.iceEdgeDash, v => S.iceEdgeDash = v);
+  bindCheck('iceLabel', () => S.iceEdgeLabel, v => S.iceEdgeLabel = v);
+  bindValue('iceLabelPos', () => S.iceEdgeLabelPos, v => S.iceEdgeLabelPos = +v, 'input');
+  {
+    const col = $('iceColor'), wid = $('iceWidth');
+    const sync = () => { col.value = iceEdgeColor(); wid.value = S.iceEdgeWidth; };
+    sync();
+    col.oninput = () => { S.iceEdgeColor = col.value; scheduleRender(); };
+    wid.oninput = () => { const v = parseFloat(wid.value); if (v > 0) { S.iceEdgeWidth = Math.min(8, v); scheduleRender(); } };
+    $('iceReset').onclick = () => { S.iceEdgeColor = null; S.iceEdgeWidth = defaultState().iceEdgeWidth; sync(); render(); };
   }
   bindCheck('showInset', () => S.inset, v => { S.inset = v; $('insetOpts').style.display = v ? '' : 'none'; });
   $('insetOpts').style.display = S.inset ? '' : 'none';
